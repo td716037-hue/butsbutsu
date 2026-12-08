@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>取引を成立させろ！物々交換＆和同開珎ゲーム（中学公民・貨幣経済と金融）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    html, body {
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Noto Sans JP', 'Inter', sans-serif;
+    }
+    .pop-in {
+      animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-amber-50/75 text-slate-800 min-h-screen flex flex-col">
+  <!-- 共通トップヘッダー＆モード切替タブ＋リセット付きタイマー -->
+  <header class="bg-white border-b border-amber-200 sticky top-0 z-30 shadow-2xs">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-2xl select-none shrink-0" aria-hidden="true">⚖️</span>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-black text-slate-900 truncate">
+            取引を成立させろ！物々交換＆和同開珎ゲーム
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 truncate">
+            中学公民「貨幣経済と金融」導入｜配布コード連動・対面交渉＋各自タップ更新
+          </p>
+        </div>
+      </div>
+
+      <!-- モード切替タブ＆タイマー表示・リセット -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="inline-flex rounded-2xl bg-slate-100 p-1 border border-slate-200" role="tablist" aria-label="パネル切替">
+          <button
+            id="tabStudentBtn"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition active:scale-95 cursor-pointer"
+          >
+            🙋 生徒用パネル
+          </button>
+          <button
+            id="tabTeacherBtn"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black transition active:scale-95 cursor-pointer"
+          >
+            👩‍🏫 先生用パネル
+          </button>
+        </div>
+
+        <div class="inline-flex items-center gap-1 rounded-xl bg-slate-900 text-amber-300 px-2.5 py-1.5 border border-slate-700 shrink-0">
+          <span id="headerTimerBadge" class="text-xs sm:text-sm font-mono font-black tabular-nums px-1">
+            03:00
+          </span>
+          <button
+            id="headerTimerResetBtn"
+            type="button"
+            title="タイマーを03:00にリセット"
+            aria-label="タイマーを03:00にリセット"
+            class="px-2 py-1 rounded-lg text-[11px] font-black bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-200 transition cursor-pointer"
+          >
+            ↺ リセット
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+
+    <!-- ========================================================== -->
+    <!-- モードA：生徒用パネル（最初に配布コードと出席番号を入力する参加画面から開始） -->
+    <!-- ========================================================== -->
+    <section id="studentModeSection" class="space-y-6">
+
+      <!-- ① 参加画面：配布コード＆出席番号 入力 -->
+      <div id="studentJoinCard" class="pop-in max-w-2xl mx-auto bg-white rounded-3xl border-2 border-amber-300 shadow-md p-5 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <span class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">
+            生徒用パネル｜参加画面
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+            配布コードと出席番号を入力しよう
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-lg mx-auto">
+            先生用パネルで発行・共有された「配布コード」と、自分の「出席番号」を入力して確定すると、あなたの店・手持ち商品・ほしいものが表示されます。
+          </p>
+        </div>
+
+        <form id="studentJoinForm" class="space-y-5">
+          <!-- 配布コード入力 -->
+          <div class="space-y-1.5">
+            <label for="joinCodeInput" class="block text-sm font-extrabold text-slate-800">
+              🔑 配布コード（例: 6桁数字・合言葉）
+            </label>
+            <input
+              id="joinCodeInput"
+              type="text"
+              maxlength="16"
+              autocomplete="off"
+              placeholder="例: 482915"
+              class="w-full h-12 px-4 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-slate-50 text-lg font-mono font-extrabold text-slate-900 tracking-wider"
+            />
+          </div>
+
+          <!-- 出席番号入力 -->
+          <div class="space-y-1.5">
+            <label for="joinNumberInput" class="block text-sm font-extrabold text-slate-800">
+              🙋 自分の出席番号
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                id="joinNumDecBtn"
+                type="button"
+                class="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 font-black text-xl text-slate-800 cursor-pointer shrink-0"
+                aria-label="出席番号を1減らす"
+              >
+                −
+              </button>
+              <input
+                id="joinNumberInput"
+                type="number"
+                min="1"
+                max="60"
+                value="1"
+                class="flex-1 h-12 px-4 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 bg-slate-50 text-center text-xl font-black text-slate-900"
+              />
+              <button
+                id="joinNumIncBtn"
+                type="button"
+                class="w-12 h-12 rounded-2xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 font-black text-xl text-slate-800 cursor-pointer shrink-0"
+                aria-label="出席番号を1増やす"
+              >
+                ＋
+              </button>
+            </div>
+          </div>
+
+          <!-- 連動条件（クラス人数・欠席番号・ターン） -->
+          <details class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 text-xs text-slate-600">
+            <summary class="font-extrabold text-slate-700 cursor-pointer select-none">
+              ⚙️ 連動条件の確認・調整（人数・欠席番号・ターン）
+            </summary>
+            <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="joinClassSizeInput" class="block font-bold text-slate-700 mb-1">クラス人数</label>
+                <input
+                  id="joinClassSizeInput"
+                  type="number"
+                  min="1"
+                  max="60"
+                  value="30"
+                  class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900"
+                />
+              </div>
+              <div>
+                <label for="joinAbsentInput" class="block font-bold text-slate-700 mb-1">欠席番号（任意）</label>
+                <input
+                  id="joinAbsentInput"
+                  type="text"
+                  placeholder="例: 3, 18"
+                  class="w-full h-10 px-3 rounded-xl border border-slate-300 bg-white font-bold text-slate-900"
+                />
+              </div>
+              <div>
+                <label for="joinTurnSelect" class="block font-bold text-slate-700 mb-1">ターン</label>
+                <select
+                  id="joinTurnSelect"
+                  class="w-full h-10 px-2.5 rounded-xl border border-slate-300 bg-white font-bold text-slate-900 cursor-pointer"
+                >
+                  <option value="1">☆1ターン目（物々交換）</option>
+                  <option value="2">☆2ターン目（和同開珎）</option>
+                </select>
+              </div>
+            </div>
+          </details>
+
+          <!-- 入力エラー表示 -->
+          <div id="joinErrorBox" class="hidden rounded-2xl bg-rose-50 border border-rose-300 px-4 py-3 text-xs sm:text-sm font-bold text-rose-800"></div>
+
+          <button
+            id="confirmJoinBtn"
+            type="submit"
+            class="w-full h-14 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-black text-base sm:text-lg shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>✅ 配布コードを確定してゲームを始める</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- ② 生徒ゲーム画面（参加確定後に表示） -->
+      <div id="studentGameCard" class="hidden pop-in max-w-4xl mx-auto bg-white rounded-3xl border-2 border-amber-300 shadow-md overflow-hidden">
+        <!-- ステータス＆ターンルールバー -->
+        <div class="bg-amber-100/80 px-4 sm:px-6 py-3.5 border-b border-amber-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-wrap text-xs sm:text-sm font-extrabold">
+            <span class="px-3 py-1 rounded-full bg-white text-indigo-900 border border-indigo-200 font-mono">
+              配布コード: <span id="studentActiveCode">-</span>
+            </span>
+            <span id="studentActiveGroup" class="px-3 py-1 rounded-full bg-indigo-600 text-white">
+              第1グループ
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <div id="studentTurnPills" class="flex items-center gap-2 flex-wrap text-xs font-extrabold"></div>
+            <button
+              id="reenterCodeBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-extrabold bg-white hover:bg-amber-50 active:scale-95 text-slate-800 border border-amber-300 transition cursor-pointer"
+            >
+              コード・番号を変更
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-6 space-y-6">
+          <!-- 自分の出席番号・担当店・目標達成ボタン -->
+          <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-50 rounded-2xl p-4 border border-slate-200">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="px-3.5 py-2.5 rounded-2xl bg-indigo-600 text-white flex flex-col items-center justify-center font-black shadow-2xs shrink-0">
+                <span class="text-[10px] leading-none opacity-85">出席番号</span>
+                <span id="studentNumText" class="text-2xl leading-tight tabular-nums">1</span>
+              </div>
+              <div class="min-w-0">
+                <div id="studentShopText" class="text-xs sm:text-sm font-extrabold text-indigo-800">
+                  初期担当：米屋
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                  他の商人と対面で交渉しよう！取引が成立したら下のボタンで自分の手持ちや和同開珎を更新しよう。
+                </p>
+              </div>
+            </div>
+
+            <button
+              id="studentAchievedBtn"
+              type="button"
+              class="w-full sm:w-auto py-3 px-5 rounded-2xl text-sm sm:text-base font-black transition active:scale-95 cursor-pointer shadow-2xs border-2 flex items-center justify-center gap-2 shrink-0"
+            >
+              <span>🎯</span>
+              <span id="studentAchievedBtnText">ほしいものが手に入った！</span>
+            </button>
+          </div>
+
+          <!-- 目標達成バナー -->
+          <div id="studentAchievedBanner" class="hidden pop-in bg-emerald-50 border-2 border-emerald-400 rounded-2xl p-4 text-emerald-950 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">🎉</span>
+              <div>
+                <p class="font-black text-base sm:text-lg">目標達成！ほしいものが手に入りました！</p>
+                <p class="text-xs sm:text-sm text-emerald-800">
+                  1ターン目と2ターン目で「やりやすさ」や「困ったこと」の違いを比べてみよう。
+                </p>
+              </div>
+            </div>
+            <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-emerald-500 text-white text-xs font-black shrink-0">
+              達成済み
+            </span>
+          </div>
+
+          <!-- 今の手持ち商品 vs ほしいもの（目標）＆ 和同開珎 -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+            <!-- 今の手持ち商品 -->
+            <div class="rounded-2xl border-2 border-sky-200 bg-sky-50/60 p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-extrabold text-sky-900 bg-sky-100 px-3 py-1 rounded-full">
+                    今の手持ち商品
+                  </span>
+                  <button
+                    id="studentResetItemBtn"
+                    type="button"
+                    class="text-xs font-bold text-sky-700 hover:text-sky-950 underline active:scale-95 cursor-pointer"
+                  >
+                    最初の商品に戻す
+                  </button>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-sky-200 flex items-center gap-4 shadow-2xs">
+                  <div id="studentCurIcon" class="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-4xl shrink-0">
+                    🌾
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div id="studentCurSub" class="text-xs font-bold text-sky-700">米屋</div>
+                    <div id="studentCurName" class="text-2xl sm:text-3xl font-black text-slate-900 truncate">
+                      新米
+                    </div>
+                    <div id="studentCurDesc" class="text-xs text-slate-500 mt-0.5">
+                      みんなが食べる大切なお米
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 手持ち商品タップ更新ボタン -->
+              <div class="bg-white/95 rounded-2xl p-3.5 border border-sky-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <p class="text-xs font-extrabold text-slate-800">
+                    🔄 交換・売買で手持ちが変わったらタップ：
+                  </p>
+                  <span class="text-[11px] text-slate-500">※ 目標一致で自動達成</span>
+                </div>
+                <div id="studentItemBtnGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+              </div>
+            </div>
+
+            <!-- ほしいもの（目標）＆ 和同開珎 -->
+            <div class="rounded-2xl border-2 border-amber-300 bg-amber-50/70 p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-xs font-extrabold text-amber-950 bg-amber-200/80 px-3 py-1 rounded-full">
+                    ほしいもの（目標）
+                  </span>
+                  <span id="studentTargetMatchPill" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-slate-600 border border-amber-200">
+                    未所持
+                  </span>
+                </div>
+
+                <div class="bg-white rounded-2xl p-4 border border-amber-300 flex items-center gap-4 shadow-2xs">
+                  <div id="studentTargetIcon" class="w-16 h-16 rounded-2xl bg-amber-100 flex items-center justify-center text-4xl shrink-0">
+                    💎
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold text-amber-800">あなたが手に入れたい商品</div>
+                    <div id="studentTargetName" class="text-2xl sm:text-3xl font-black text-slate-900 truncate">
+                      ひすい
+                    </div>
+                    <div class="text-xs text-slate-500 mt-0.5">
+                      他の商人と交渉して手に入れよう！
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 和同開珎「＋1」「−1」 -->
+              <div id="studentWadouBox" class="rounded-2xl p-4 border-2 transition">
+                <div class="flex items-center gap-2.5 mb-2">
+                  <span class="text-2xl shrink-0">🪙</span>
+                  <div>
+                    <p class="text-sm font-black text-slate-900">和同開珎（わどうかいちん）</p>
+                    <p class="text-xs text-slate-600">2ターン目ルール：1商品＝和同開珎1枚／タダはNG</p>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between bg-white rounded-xl p-3 border border-amber-300 mt-2">
+                  <div>
+                    <span class="text-[11px] font-bold text-slate-500 block">現在の所持枚数</span>
+                    <span class="text-2xl font-black text-amber-700 tabular-nums"><span id="studentWadouCount">0</span> 枚</span>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <button
+                      id="studentCoinMinusBtn"
+                      type="button"
+                      class="w-12 h-12 rounded-xl bg-rose-100 hover:bg-rose-200 active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed text-rose-800 font-black text-xl border border-rose-300 transition cursor-pointer"
+                      aria-label="和同開珎を1枚減らす"
+                    >
+                      −1
+                    </button>
+                    <button
+                      id="studentCoinPlusBtn"
+                      type="button"
+                      class="w-12 h-12 rounded-xl bg-emerald-100 hover:bg-emerald-200 active:scale-95 text-emerald-800 font-black text-xl border border-emerald-300 transition cursor-pointer"
+                      aria-label="和同開珎を1枚増やす"
+                    >
+                      ＋1
+                    </button>
+                  </div>
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1.5">
+                  ※ 買った時は「−1」、売った時は「＋1」を押そう（0枚未満にはなりません）。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 自分の進行リセット -->
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-2xl px-4 py-3 border border-slate-200 text-xs">
+            <span class="text-slate-600 font-bold">
+              ※ 自分の手持ち・和同開珎・達成状態をやり直したい場合は右のボタンを押してください。
+            </span>
+            <button
+              id="studentResetProgressBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl font-extrabold bg-rose-50 hover:bg-rose-100 active:scale-95 text-rose-700 border border-rose-200 transition cursor-pointer"
+            >
+              自分の進行をリセット
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- モードB：先生用パネル -->
+    <!-- ========================================================== -->
+    <section id="teacherModeSection" class="hidden space-y-6">
+      <!-- 配布コード表示バナー -->
+      <div class="bg-white rounded-3xl border-2 border-indigo-200 shadow-sm p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+        <div class="min-w-0">
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800 mb-1">
+            先生用コントロールパネル
+          </span>
+          <h2 class="text-lg sm:text-2xl font-black text-slate-900">
+            配布コード・クラス設定・ターン＆3分タイマー進行
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500">
+            配布コードと人数・欠席番号・ターン設定で生徒用パネルと同一の割り当て・循環を共有します。
+          </p>
+        </div>
+
+        <div class="flex flex-col items-stretch sm:items-end gap-2 bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 shrink-0 min-w-[200px]">
+          <div class="flex items-center justify-between gap-3 w-full">
+            <div>
+              <div class="text-[11px] font-extrabold text-amber-900">現在の配布コード</div>
+              <div id="teacherCodeDisplay" class="text-2xl sm:text-3xl font-mono font-black tracking-widest text-amber-700 tabular-nums">
+                ------
+              </div>
+            </div>
+            <button
+              id="teacherCopyCodeBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 transition cursor-pointer"
+            >
+              コピー
+            </button>
+          </div>
+          <button
+            id="teacherRefreshCodeBtn"
+            type="button"
+            class="w-full py-2 px-3 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white transition cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <span>🔄 更新（新しい配布コードに変更）</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 設定・ターン・タイマー 3カラム -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6">
+        <!-- 配布コード連動・人数（28〜32人プリセット＋1〜60人）・欠席番号 -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 space-y-4">
+          <h3 class="text-base font-black text-slate-900">
+            🔑 配布コード連動・クラス設定
+          </h3>
+
+          <!-- 28〜32人プリセット -->
+          <div class="space-y-1.5">
+            <span class="block text-xs font-extrabold text-slate-600">想定人数（28〜32人）クイック選択:</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset-size="28" class="preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 cursor-pointer">28人</button>
+              <button type="button" data-preset-size="29" class="preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 cursor-pointer">29人</button>
+              <button type="button" data-preset-size="30" class="preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 cursor-pointer">30人</button>
+              <button type="button" data-preset-size="31" class="preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 cursor-pointer">31人</button>
+              <button type="button" data-preset-size="32" class="preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border transition active:scale-95 cursor-pointer">32人</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="teacherCodeInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+                配布コード（入力・変更で連動）
+              </label>
+              <input
+                id="teacherCodeInput"
+                type="text"
+                maxlength="16"
+                placeholder="例: 482915"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 font-mono font-extrabold text-slate-900"
+              />
+            </div>
+            <div>
+              <label for="teacherSizeInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+                クラス人数（1〜60人）
+              </label>
+              <input
+                id="teacherSizeInput"
+                type="number"
+                min="1"
+                max="60"
+                value="30"
+                class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 font-extrabold text-slate-900"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="teacherAbsentInput" class="block text-xs font-extrabold text-slate-700 mb-1">
+              欠席番号（カンマ区切り・任意）
+            </label>
+            <input
+              id="teacherAbsentInput"
+              type="text"
+              placeholder="例: 3, 18"
+              class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-sm font-bold text-slate-900"
+            />
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button
+              id="teacherSyncBtn"
+              type="button"
+              class="flex-1 py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white transition cursor-pointer"
+            >
+              コード・設定を反映して連動
+            </button>
+            <button
+              id="teacherCopyUrlBtn"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-800 border border-slate-300 transition cursor-pointer shrink-0"
+            >
+              🔗 生徒用共有URLをコピー
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-slate-100 text-xs">
+            <span id="teacherShareUrlText" class="text-slate-500 break-all block">共有URL準備中</span>
+          </div>
+        </div>
+
+        <!-- 1/2ターン切替 -->
+        <div class="lg:col-span-3 bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="text-base font-black text-slate-900">
+              🔁 ターン切替
+            </h3>
+            <button
+              id="teacherTurn1Btn"
+              type="button"
+              class="w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 transition active:scale-[0.99] cursor-pointer"
+            >
+              ☆1ターン目：物々交換（3分）
+            </button>
+            <button
+              id="teacherTurn2Btn"
+              type="button"
+              class="w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 transition active:scale-[0.99] cursor-pointer"
+            >
+              ☆2ターン目：和同開珎で売買（3分）
+            </button>
+          </div>
+
+          <div id="teacherTurnRuleBox" class="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-slate-700 space-y-1">
+            <!-- JSで更新 -->
+          </div>
+        </div>
+
+        <!-- 3分タイマー（スタート・一時停止・リセット） -->
+        <div class="lg:col-span-4 bg-slate-900 text-white rounded-3xl shadow-sm p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-black text-amber-300">
+              ⏱️ 制限時間タイマー（3分）
+            </h3>
+            <span id="teacherTimerStatus" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+              停止中
+            </span>
+          </div>
+
+          <div id="teacherTimerDisplay" class="text-5xl font-mono font-black text-center tracking-wider text-amber-300 tabular-nums py-2">
+            03:00
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <button
+              id="teacherTimerStartBtn"
+              type="button"
+              class="py-2.5 px-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer"
+            >
+              ▶ スタート
+            </button>
+            <button
+              id="teacherTimerPauseBtn"
+              type="button"
+              class="py-2.5 px-2 rounded-xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer"
+            >
+              ⏸ 一時停止
+            </button>
+            <button
+              id="teacherTimerResetBtn"
+              type="button"
+              class="py-2.5 px-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:scale-95 text-white font-black text-xs sm:text-sm transition cursor-pointer"
+            >
+              ↺ リセット
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 番号別割り当て一覧（クリックで詳細モーダル） -->
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-2xs p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-slate-900">
+              📋 出席番号別の割り当て一覧（タップ・クリックで詳細表示）
+            </h3>
+            <p class="text-xs text-slate-500">
+              基本6種類（米屋：新米、布屋：布、塩屋：塩、須恵器屋：須恵器、ひすい屋：ひすい、仏像屋：仏像）を核に、グループ内で「ほしいものの輪」が循環するように割り当てています。
+            </p>
+          </div>
+          <div id="teacherSummaryPills" class="flex flex-wrap gap-2 text-xs font-extrabold"></div>
+        </div>
+
+        <div id="teacherRosterGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+          <!-- JSで生成 -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 番号詳細モーダル（先生用パネル一覧クリック時） -->
+  <div id="seatDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
+    <div class="pop-in bg-white rounded-3xl border-2 border-indigo-200 max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="px-3 py-1 rounded-full text-xs font-black bg-indigo-100 text-indigo-800">
+          番号割り当て詳細
+        </span>
+        <button
+          id="closeDetailModalBtn"
+          type="button"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-black text-slate-700 cursor-pointer"
+          aria-label="閉じる"
+        >
+          ✕
+        </button>
+      </div>
+
+      <h3 id="modalSeatTitle" class="text-xl font-black text-slate-900">1番（米屋）</h3>
+
+      <div id="modalSeatContent" class="space-y-2.5 text-sm bg-slate-50 rounded-2xl p-4 border border-slate-200">
+        <!-- JSで注入 -->
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          id="openAsStudentFromModalBtn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-950 transition cursor-pointer"
+        >
+          この番号で生徒画面を開く
+        </button>
+        <button
+          id="modalOkBtn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white transition cursor-pointer"
+        >
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 text-center text-xs text-slate-500">
+    中学公民「貨幣経済と金融」物々交換＆和同開珎ゲーム｜配布コード連動・自己申告更新アプリ
+  </footer>
+
+  <script>
+    /**
+     * 物々交換＆和同開珎ゲーム（先生用パネル＋生徒用パネル連動アプリ）
+     * - 上部タブで「生徒用パネル」「先生用パネル」を切替
+     * - 生徒用パネルは最初に配布コードと出席番号を入力する参加画面から開始
+     * - 配布コード・人数（28〜32人クイック選択＋1〜60人）・欠席番号・ターン設定で同一の循環割り当てを生成
+     * - 3分タイマーの「スタート」「一時停止」「リセット（03:00に戻す）」を終了時刻ベースで制御
+     * - イベント委譲、try-catch、メモリフォールバック、トースト通知を実装
+     */
+
+    const SHARED_CONFIG_KEY = 'civics_barter_shared_config_v4';
+    const STUDENT_STATE_PREFIX = 'civics_barter_student_state_v4_';
+    const DEFAULT_TIMER_SEC = 180; // 3分（03:00）
+    const INITIAL_WADOU_COINS = 3;
+
+    // 基本6種類（米屋：新米、布屋：布、塩屋：塩、須恵器屋：須恵器、ひすい屋：ひすい、仏像屋：仏像）
+    const BASE_SHOPS = [
+      { id: 'rice', shop: '米屋', item: '新米', icon: '🌾', desc: 'みんなが食べる大切なお米' },
+      { id: 'cloth', shop: '布屋', item: '布', icon: '🧶', desc: '衣服を作るための織物' },
+      { id: 'salt', shop: '塩屋', item: '塩', icon: '🧂', desc: '料理や保存に欠かせない塩' },
+      { id: 'suemono', shop: '須恵器屋', item: '須恵器', icon: '🏺', desc: 'かまで焼かれた丈夫な器' },
+      { id: 'jade', shop: 'ひすい屋', item: 'ひすい', icon: '💎', desc: '美しい緑色の貴重な玉（勾玉・玉）' },
+      { id: 'buddha', shop: '仏像屋', item: '仏像', icon: '🧘', desc: '祈りの対象となる尊い仏像' }
+    ];
+
+    // 人数増減時にグループ内で循環を補完するための追加店
+    const EXTRA_SHOPS = [
+      { id: 'pottery', shop: '陶芸屋', item: '土器', icon: '🫙', desc: '穀物や水をたくわえる土器' },
+      { id: 'medicine', shop: '薬屋', item: '薬草', icon: '🌿', desc: '体調をととのえる貴重な薬草' },
+      { id: 'wood', shop: '木工屋', item: '木製品', icon: '🪵', desc: '暮らしに役立つ木製の道具' },
+      { id: 'iron', shop: '鍛冶屋', item: '鉄器', icon: '⚒️', desc: '丈夫な農具や刃物の鉄器' }
+    ];
+
+    // ストレージ制限環境向けメモリフォールバック
+    const memoryStorage = new Map();
+
+    function readStore(key) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        }
+      } catch (_err) {
+        // メモリへフォールバック
+      }
+      return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+    }
+
+    function writeStore(key, val) {
+      memoryStorage.set(key, String(val));
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(key, String(val));
+        }
+      } catch (_err) {
+        // メモリ保持で継続
+      }
+    }
+
+    function deleteStore(key) {
+      memoryStorage.delete(key);
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.removeItem(key);
+        }
+      } catch (_err) {
+        // 無視
+      }
+    }
+
+    function generateSixDigitCode() {
+      try {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      } catch (_err) {
+        return '482915';
+      }
+    }
+
+    function getAllCatalog() {
+      return [...BASE_SHOPS, ...EXTRA_SHOPS];
+    }
+
+    function getItemById(id) {
+      return getAllCatalog().find((x) => x.id === id) || BASE_SHOPS[0];
+    }
+
+    function hashCodeToSeed(str) {
+      const s = String(str || '482915').trim().toUpperCase();
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createRng(seedUint32) {
+      let a = seedUint32 >>> 0;
+      return function next() {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function parseAbsentNumbers(rawText, classSize) {
+      const maxN = Math.max(1, Math.min(60, Number(classSize) || 30));
+      if (!rawText || typeof rawText !== 'string') return [];
+      const set = new Set();
+      rawText
+        .split(/[,、\s]+/)
+        .map((t) => t.trim())
+        .filter(Boolean)
+        .forEach((tok) => {
+          const n = Number(tok);
+          if (Number.isInteger(n) && n >= 1 && n <= maxN) {
+            set.add(n);
+          }
+        });
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    function getActiveNumbers(classSize, absentNumbers) {
+      const maxN = Math.max(1, Math.min(60, Number(classSize) || 30));
+      const absentSet = new Set(absentNumbers);
+      const list = [];
+      for (let n = 1; n <= maxN; n++) {
+        if (!absentSet.has(n)) list.push(n);
+      }
+      return list;
+    }
+
+    /**
+     * 配布コード・人数・欠席番号から、グループ内で「ほしいものの輪」が循環する割り当てを生成
+     */
+    function buildRosterAssignments(code, classSize, absentNumbers) {
+      const cleanCode = String(code || '').trim().toUpperCase() || '482915';
+      const size = Math.max(1, Math.min(60, Number(classSize) || 30));
+      const absentList = parseAbsentNumbers(
+        Array.isArray(absentNumbers) ? absentNumbers.join(',') : String(absentNumbers || ''),
+        size
+      );
+      const activeNums = getActiveNumbers(size, absentList);
+      if (activeNums.length === 0) return [];
+
+      const rng = createRng(hashCodeToSeed(`${cleanCode}|${size}|${activeNums.join(',')}`));
+      const groupSize = 6;
+      const totalGroups = Math.ceil(activeNums.length / groupSize);
+      const result = [];
+
+      let cursor = 0;
+      for (let g = 0; g < totalGroups; g++) {
+        const groupCount = Math.min(groupSize, activeNums.length - cursor);
+        const groupShops = [];
+
+        for (let i = 0; i < groupCount; i++) {
+          if (i < BASE_SHOPS.length) {
+            const base = BASE_SHOPS[i];
+            groupShops.push({
+              ...base,
+              shopLabel: g === 0 ? base.shop : `${base.shop}（第${g + 1}組）`
+            });
+          } else {
+            const extra = EXTRA_SHOPS[(i - BASE_SHOPS.length) % EXTRA_SHOPS.length];
+            groupShops.push({
+              ...extra,
+              shopLabel: g === 0 ? extra.shop : `${extra.shop}（第${g + 1}組）`
+            });
+          }
+        }
+
+        // グループ内の順番をコードシードでシャッフルし、輪（A→B→...→A）を形成
+        const order = groupShops.map((_, idx) => idx);
+        for (let k = order.length - 1; k > 0; k--) {
+          const r = Math.floor(rng() * (k + 1));
+          const tmp = order[k];
+          order[k] = order[r];
+          order[r] = tmp;
+        }
+
+        for (let i = 0; i < groupCount; i++) {
+          const studentNumber = activeNums[cursor];
+          const ownShop = groupShops[order[i]];
+          const targetShop = groupCount > 1
+            ? groupShops[order[(i + 1) % groupCount]]
+            : BASE_SHOPS[1];
+
+          result.push({
+            number: studentNumber,
+            groupNumber: g + 1,
+            shopLabel: ownShop.shopLabel,
+            initialItemId: ownShop.id,
+            initialItemName: ownShop.item,
+            targetItemId: targetShop.id,
+            targetItemName: targetShop.item,
+            targetShopName: targetShop.shopLabel
+          });
+          cursor++;
+        }
+      }
+
+      result.sort((a, b) => a.number - b.number);
+      return result;
+    }
+
+    function parseUrlQueryParams() {
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        const codeParam = (params.get('code') || '').trim().toUpperCase().slice(0, 16);
+        const countParam = Number(params.get('count'));
+        const absentParam = params.get('absent') || '';
+        const turnParam = params.get('turn');
+        const tabParam = params.get('tab');
+        const numParam = Number(params.get('num'));
+        return {
+          code: codeParam || null,
+          classSize: Number.isInteger(countParam) && countParam >= 1 && countParam <= 60 ? countParam : null,
+          absentRaw: absentParam,
+          turn: turnParam === '2' ? 2 : (turnParam === '1' ? 1 : null),
+          tab: tabParam === 'teacher' ? 'teacher' : (tabParam === 'student' ? 'student' : null),
+          num: Number.isInteger(numParam) && numParam >= 1 && numParam <= 60 ? numParam : null
+        };
+      } catch (_err) {
+        return { code: null, classSize: null, absentRaw: '', turn: null, tab: null, num: null };
+      }
+    }
+
+    function createDefaultSharedConfig() {
+      const q = parseUrlQueryParams();
+      const size = q.classSize || 30;
+      const absent = q.absentRaw ? parseAbsentNumbers(q.absentRaw, size) : [];
+      return {
+        activeTab: q.tab || 'student',
+        code: q.code || generateSixDigitCode(),
+        classSize: size,
+        absentNumbers: absent,
+        turn: q.turn || 1,
+        remainingSec: DEFAULT_TIMER_SEC,
+        timerRunning: false,
+        timerEndAt: null
+      };
+    }
+
+    function loadSharedConfig() {
+      const q = parseUrlQueryParams();
+      try {
+        const raw = readStore(SHARED_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            const base = createDefaultSharedConfig();
+            const size = q.classSize || Math.max(1, Math.min(60, Number(parsed.classSize) || 30));
+            const absent = q.absentRaw
+              ? parseAbsentNumbers(q.absentRaw, size)
+              : parseAbsentNumbers(
+                  Array.isArray(parsed.absentNumbers) ? parsed.absentNumbers.join(',') : String(parsed.absentNumbers || ''),
+                  size
+                );
+            return {
+              activeTab: q.tab || (parsed.activeTab === 'teacher' ? 'teacher' : 'student'),
+              code: q.code || (String(parsed.code || base.code).trim().toUpperCase().slice(0, 16) || base.code),
+              classSize: size,
+              absentNumbers: absent,
+              turn: q.turn || (parsed.turn === 2 ? 2 : 1),
+              remainingSec: typeof parsed.remainingSec === 'number'
+                ? Math.max(0, Math.min(DEFAULT_TIMER_SEC, parsed.remainingSec))
+                : DEFAULT_TIMER_SEC,
+              timerRunning: Boolean(parsed.timerRunning),
+              timerEndAt: typeof parsed.timerEndAt === 'number' ? parsed.timerEndAt : null
+            };
+          }
+        }
+      } catch (_err) {
+        // 初期値へフォールバック
+      }
+      return createDefaultSharedConfig();
+    }
+
+    let sharedConfig = loadSharedConfig();
+    if (typeof window !== 'undefined') {
+      window.__barterSharedConfig = sharedConfig;
+    }
+
+    const initialQuery = parseUrlQueryParams();
+
+    // 生徒セッション状態（開いたときやモード切替時は参加画面から開始）
+    let studentSession = {
+      joined: false,
+      code: sharedConfig.code,
+      studentNumber: initialQuery.num || 1,
+      currentItemId: BASE_SHOPS[0].id,
+      wadouCoins: 0,
+      achieved: false
+    };
+
+    let selectedModalNumber = null;
+    let timerLoopId = null;
+
+    function saveSharedConfig() {
+      if (typeof window !== 'undefined') {
+        window.__barterSharedConfig = sharedConfig;
+      }
+      writeStore(SHARED_CONFIG_KEY, JSON.stringify(sharedConfig));
+    }
+
+    function getStudentProgressKey(code, studentNumber) {
+      return `${STUDENT_STATE_PREFIX}${String(code || '').trim().toUpperCase()}_NO_${studentNumber}`;
+    }
+
+    /**
+     * 同じ配布コードのままリロードや番号切り替えを行っても手持ち・和同開珎枚数を保持し、
+     * 配布コードが変わった場合は新しい回として初期化・保存する
+     */
+    function loadStudentProgress(code, studentNumber, assignment, turn) {
+      const normalizedCode = String(code || '').trim().toUpperCase();
+      const key = getStudentProgressKey(normalizedCode, studentNumber);
+      const defaultCoins = turn === 2 ? INITIAL_WADOU_COINS : 0;
+      const fallback = {
+        currentItemId: assignment.initialItemId,
+        wadouCoins: defaultCoins,
+        achieved: false
+      };
+      try {
+        const raw = readStore(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            const validItem = getAllCatalog().some((it) => it.id === parsed.currentItemId)
+              ? parsed.currentItemId
+              : assignment.initialItemId;
+            const coins = Math.max(0, Number(parsed.wadouCoins) || 0);
+            const resolvedCoins = (turn === 2 && coins === 0 && parsed.turn !== 2)
+              ? INITIAL_WADOU_COINS
+              : coins;
+            const restored = {
+              currentItemId: validItem,
+              wadouCoins: resolvedCoins,
+              achieved: Boolean(parsed.achieved)
+            };
+            writeStore(key, JSON.stringify({
+              ...restored,
+              turn
+            }));
+            return restored;
+          }
+        }
+      } catch (_err) {
+        // フォールバック
+      }
+      writeStore(key, JSON.stringify({
+        ...fallback,
+        turn
+      }));
+      return fallback;
+    }
+
+    function saveStudentProgress() {
+      if (!studentSession.joined || !studentSession.code) return;
+      const key = getStudentProgressKey(studentSession.code, studentSession.studentNumber);
+      writeStore(key, JSON.stringify({
+        currentItemId: studentSession.currentItemId,
+        wadouCoins: Math.max(0, Number(studentSession.wadouCoins) || 0),
+        achieved: Boolean(studentSession.achieved),
+        turn: sharedConfig.turn
+      }));
+    }
+
+    function formatTime(sec) {
+      const clamped = Math.max(0, Math.floor(sec));
+      const m = Math.floor(clamped / 60);
+      const s = clamped % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function getRemainingSeconds() {
+      if (sharedConfig.timerRunning && typeof sharedConfig.timerEndAt === 'number') {
+        return Math.max(0, Math.ceil((sharedConfig.timerEndAt - Date.now()) / 1000));
+      }
+      return Math.max(0, Number(sharedConfig.remainingSec) || 0);
+    }
+
+    function stopTimerLoop() {
+      if (timerLoopId !== null) {
+        clearInterval(timerLoopId);
+        timerLoopId = null;
+      }
+    }
+
+    function tickTimer() {
+      if (!sharedConfig.timerRunning) return;
+      const rem = getRemainingSeconds();
+      sharedConfig.remainingSec = rem;
+      if (rem <= 0) {
+        sharedConfig.remainingSec = 0;
+        sharedConfig.timerRunning = false;
+        sharedConfig.timerEndAt = null;
+        stopTimerLoop();
+        saveSharedConfig();
+        renderTimers();
+        return;
+      }
+      saveSharedConfig();
+      renderTimers();
+    }
+
+    function startTimer() {
+      stopTimerLoop();
+      let rem = getRemainingSeconds();
+      if (rem <= 0) rem = DEFAULT_TIMER_SEC;
+      sharedConfig.remainingSec = rem;
+      sharedConfig.timerRunning = true;
+      sharedConfig.timerEndAt = Date.now() + rem * 1000;
+      saveSharedConfig();
+      renderTimers();
+      timerLoopId = setInterval(() => {
+        try {
+          tickTimer();
+        } catch (err) {
+          console.error('タイマー更新エラー:', err);
+        }
+      }, 250);
+    }
+
+    function pauseTimer() {
+      if (sharedConfig.timerRunning) {
+        sharedConfig.remainingSec = getRemainingSeconds();
+      }
+      sharedConfig.timerRunning = false;
+      sharedConfig.timerEndAt = null;
+      stopTimerLoop();
+      saveSharedConfig();
+      renderTimers();
+    }
+
+    function resetTimer() {
+      stopTimerLoop();
+      sharedConfig.remainingSec = DEFAULT_TIMER_SEC;
+      sharedConfig.timerRunning = false;
+      sharedConfig.timerEndAt = null;
+      saveSharedConfig();
+      renderTimers();
+    }
+
+    function renderTimers() {
+      const formatted = formatTime(getRemainingSeconds());
+      const headerBadge = document.getElementById('headerTimerBadge');
+      const teacherDisplay = document.getElementById('teacherTimerDisplay');
+      const teacherStatus = document.getElementById('teacherTimerStatus');
+
+      if (headerBadge) headerBadge.textContent = formatted;
+      if (teacherDisplay) teacherDisplay.textContent = formatted;
+
+      if (teacherStatus) {
+        if (sharedConfig.timerRunning) {
+          teacherStatus.textContent = 'カウント中';
+          teacherStatus.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        } else if (getRemainingSeconds() === 0) {
+          teacherStatus.textContent = '終了';
+          teacherStatus.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+        } else {
+          teacherStatus.textContent = '停止中';
+          teacherStatus.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        }
+      }
+    }
+
+    function buildStudentShareUrl() {
+      try {
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const params = new URLSearchParams({
+          tab: 'student',
+          code: sharedConfig.code,
+          count: String(sharedConfig.classSize),
+          turn: String(sharedConfig.turn)
+        });
+        if (sharedConfig.absentNumbers.length > 0) {
+          params.set('absent', sharedConfig.absentNumbers.join(','));
+        }
+        return `${base}?${params.toString()}`;
+      } catch (_err) {
+        return `?tab=student&code=${encodeURIComponent(sharedConfig.code)}&count=${sharedConfig.classSize}&turn=${sharedConfig.turn}`;
+      }
+    }
+
+    /**
+     * モード切替（'student' 切替時は必ず配布コード＆出席番号の参加画面から開始）
+     */
+    function switchModeTab(tabName) {
+      const nextTab = tabName === 'teacher' ? 'teacher' : 'student';
+      sharedConfig.activeTab = nextTab;
+      if (nextTab === 'student') {
+        studentSession.joined = false;
+        studentSession.code = sharedConfig.code;
+        const errBox = document.getElementById('joinErrorBox');
+        if (errBox) errBox.classList.add('hidden');
+      }
+      saveSharedConfig();
+      renderAll();
+    }
+
+    /**
+     * 生徒参加確定処理
+     */
+    function confirmStudentJoin(rawCode, rawNumber, rawSize, rawAbsent, rawTurn) {
+      const cleanCode = String(rawCode || '').trim().toUpperCase();
+      const num = Number(rawNumber);
+      const size = Math.max(1, Math.min(60, Number(rawSize) || sharedConfig.classSize || 30));
+      const absentList = parseAbsentNumbers(rawAbsent, size);
+      const turn = Number(rawTurn) === 2 ? 2 : 1;
+
+      const errBox = document.getElementById('joinErrorBox');
+      if (!cleanCode) {
+        if (errBox) {
+          errBox.textContent = '配布コードを入力してください。';
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+
+      if (!Number.isInteger(num) || num < 1 || num > size) {
+        if (errBox) {
+          errBox.textContent = `出席番号は 1 〜 ${size} の整数で入力してください。`;
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+
+      if (absentList.includes(num)) {
+        if (errBox) {
+          errBox.textContent = `${num}番は欠席番号として設定されています。出席番号を確認してください。`;
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+
+      const roster = buildRosterAssignments(cleanCode, size, absentList);
+      const assigned = roster.find((r) => r.number === num);
+      if (!assigned) {
+        if (errBox) {
+          errBox.textContent = '該当する役割が見つかりませんでした。人数や番号を確認してください。';
+          errBox.classList.remove('hidden');
+        }
+        return false;
+      }
+
+      if (errBox) errBox.classList.add('hidden');
+
+      sharedConfig.code = cleanCode;
+      sharedConfig.classSize = size;
+      sharedConfig.absentNumbers = absentList;
+      sharedConfig.turn = turn;
+      saveSharedConfig();
+
+      const prog = loadStudentProgress(cleanCode, num, assigned, turn);
+      studentSession = {
+        joined: true,
+        code: cleanCode,
+        studentNumber: num,
+        currentItemId: prog.currentItemId,
+        wadouCoins: prog.wadouCoins,
+        achieved: prog.achieved
+      };
+      saveStudentProgress();
+      renderAll();
+      return true;
+    }
+
+    function renderStudentPanel() {
+      const joinCard = document.getElementById('studentJoinCard');
+      const gameCard = document.getElementById('studentGameCard');
+      if (!joinCard || !gameCard) return;
+
+      if (!studentSession.joined) {
+        joinCard.classList.remove('hidden');
+        gameCard.classList.add('hidden');
+
+        const codeEl = document.getElementById('joinCodeInput');
+        const numEl = document.getElementById('joinNumberInput');
+        const sizeEl = document.getElementById('joinClassSizeInput');
+        const absentEl = document.getElementById('joinAbsentInput');
+        const turnEl = document.getElementById('joinTurnSelect');
+
+        if (codeEl && document.activeElement !== codeEl) codeEl.value = sharedConfig.code;
+        if (numEl && document.activeElement !== numEl) numEl.value = String(studentSession.studentNumber || 1);
+        if (sizeEl && document.activeElement !== sizeEl) sizeEl.value = String(sharedConfig.classSize);
+        if (absentEl && document.activeElement !== absentEl) absentEl.value = sharedConfig.absentNumbers.join(', ');
+        if (turnEl && document.activeElement !== turnEl) turnEl.value = String(sharedConfig.turn);
+        return;
+      }
+
+      joinCard.classList.add('hidden');
+      gameCard.classList.remove('hidden');
+
+      const roster = buildRosterAssignments(
+        studentSession.code,
+        sharedConfig.classSize,
+        sharedConfig.absentNumbers
+      );
+      const assigned = roster.find((r) => r.number === studentSession.studentNumber) || roster[0];
+      if (!assigned) {
+        studentSession.joined = false;
+        renderStudentPanel();
+        return;
+      }
+
+      document.getElementById('studentActiveCode').textContent = studentSession.code;
+      document.getElementById('studentActiveGroup').textContent = `第${assigned.groupNumber}グループ`;
+      document.getElementById('studentNumText').textContent = String(assigned.number);
+      document.getElementById('studentShopText').textContent = `初期担当：${assigned.shopLabel}`;
+
+      const turnPills = document.getElementById('studentTurnPills');
+      if (turnPills) {
+        if (sharedConfig.turn === 2) {
+          turnPills.innerHTML = `
+            <span class="px-3 py-1 rounded-full bg-emerald-600 text-white">☆2ターン目：和同開珎で売買</span>
+            <span class="px-3 py-1 rounded-full bg-amber-200 text-amber-950">🪙 1商品＝1枚</span>
+          `;
+        } else {
+          turnPills.innerHTML = `
+            <span class="px-3 py-1 rounded-full bg-amber-500 text-white">☆1ターン目：物々交換</span>
+            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-200">🚫 タダはNG</span>
+          `;
+        }
+      }
+
+      const curItem = getItemById(studentSession.currentItemId);
+      document.getElementById('studentCurIcon').textContent = curItem.icon;
+      document.getElementById('studentCurSub').textContent =
+        curItem.id === assigned.initialItemId ? assigned.shopLabel : '交換・売買で入手した商品';
+      document.getElementById('studentCurName').textContent = curItem.item;
+      document.getElementById('studentCurDesc').textContent = curItem.desc;
+
+      const targetItem = getItemById(assigned.targetItemId);
+      document.getElementById('studentTargetIcon').textContent = targetItem.icon;
+      document.getElementById('studentTargetName').textContent = targetItem.item;
+
+      const hasTarget = curItem.id === targetItem.id;
+      const matchPill = document.getElementById('studentTargetMatchPill');
+      if (matchPill) {
+        if (hasTarget) {
+          matchPill.textContent = '✨ 手持ちに「ほしいもの」あり！';
+          matchPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        } else {
+          matchPill.textContent = '未所持';
+          matchPill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-white text-slate-600 border border-amber-200';
+        }
+      }
+
+      const btnGrid = document.getElementById('studentItemBtnGrid');
+      if (btnGrid) {
+        const usedIds = new Set(roster.flatMap((r) => [r.initialItemId, r.targetItemId]));
+        const items = getAllCatalog().filter((it) => BASE_SHOPS.some((b) => b.id === it.id) || usedIds.has(it.id));
+        btnGrid.innerHTML = items
+          .map((it) => {
+            const selected = it.id === curItem.id;
+            return `
+              <button
+                type="button"
+                data-student-item-id="${it.id}"
+                class="py-2.5 px-2.5 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95 cursor-pointer border ${
+                  selected
+                    ? 'bg-sky-600 text-white border-sky-700 shadow-2xs'
+                    : 'bg-slate-50 hover:bg-sky-50 text-slate-800 border-slate-200'
+                }"
+              >
+                <span class="text-base">${it.icon}</span>
+                <span class="truncate">${it.item}</span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      const safeCoins = Math.max(0, Number(studentSession.wadouCoins) || 0);
+      studentSession.wadouCoins = safeCoins;
+      document.getElementById('studentWadouCount').textContent = String(safeCoins);
+      document.getElementById('studentCoinMinusBtn').disabled = safeCoins <= 0;
+
+      const wadouBox = document.getElementById('studentWadouBox');
+      if (wadouBox) {
+        if (sharedConfig.turn === 2) {
+          wadouBox.className = 'rounded-2xl p-4 border-2 border-amber-400 bg-amber-100/75 transition';
+        } else {
+          wadouBox.className = 'rounded-2xl p-4 border-2 border-slate-200 bg-slate-100/75 opacity-80 transition';
+        }
+      }
+
+      const achievedBtn = document.getElementById('studentAchievedBtn');
+      const achievedBtnText = document.getElementById('studentAchievedBtnText');
+      const achievedBanner = document.getElementById('studentAchievedBanner');
+      if (achievedBtn && achievedBtnText && achievedBanner) {
+        if (studentSession.achieved) {
+          achievedBtn.className = 'w-full sm:w-auto py-3 px-5 rounded-2xl text-sm sm:text-base font-black transition active:scale-95 cursor-pointer shadow-2xs border-2 border-emerald-600 bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center gap-2 shrink-0';
+          achievedBtnText.textContent = '達成済み！（タップで解除）';
+          achievedBanner.classList.remove('hidden');
+        } else {
+          achievedBtn.className = 'w-full sm:w-auto py-3 px-5 rounded-2xl text-sm sm:text-base font-black transition active:scale-95 cursor-pointer shadow-2xs border-2 border-amber-400 bg-amber-400 hover:bg-amber-500 text-slate-950 flex items-center justify-center gap-2 shrink-0';
+          achievedBtnText.textContent = 'ほしいものが手に入った！';
+          achievedBanner.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderTeacherPanel() {
+      const codeDisp = document.getElementById('teacherCodeDisplay');
+      const codeInp = document.getElementById('teacherCodeInput');
+      const sizeInp = document.getElementById('teacherSizeInput');
+      const absentInp = document.getElementById('teacherAbsentInput');
+      const shareUrlEl = document.getElementById('teacherShareUrlText');
+
+      if (codeDisp) codeDisp.textContent = sharedConfig.code;
+      if (codeInp && document.activeElement !== codeInp) codeInp.value = sharedConfig.code;
+      if (sizeInp && document.activeElement !== sizeInp) sizeInp.value = String(sharedConfig.classSize);
+      if (absentInp && document.activeElement !== absentInp) absentInp.value = sharedConfig.absentNumbers.join(', ');
+      if (shareUrlEl) shareUrlEl.textContent = `共有URL: ${buildStudentShareUrl()}`;
+
+      document.querySelectorAll('.preset-size-btn').forEach((btn) => {
+        const val = Number(btn.dataset.presetSize);
+        if (val === sharedConfig.classSize) {
+          btn.className = 'preset-size-btn px-3 py-1.5 rounded-xl text-xs font-black border bg-indigo-600 text-white border-indigo-700 active:scale-95 cursor-pointer';
+        } else {
+          btn.className = 'preset-size-btn px-3 py-1.5 rounded-xl text-xs font-extrabold border bg-slate-50 hover:bg-indigo-50 text-slate-700 border-slate-300 active:scale-95 cursor-pointer';
+        }
+      });
+
+      const t1Btn = document.getElementById('teacherTurn1Btn');
+      const t2Btn = document.getElementById('teacherTurn2Btn');
+      const ruleBox = document.getElementById('teacherTurnRuleBox');
+
+      if (t1Btn && t2Btn) {
+        if (sharedConfig.turn === 1) {
+          t1Btn.className = 'w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 bg-amber-500 text-white border-amber-600 shadow-2xs transition active:scale-[0.99] cursor-pointer';
+          t2Btn.className = 'w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 bg-white hover:bg-amber-50 text-slate-700 border-slate-200 transition active:scale-[0.99] cursor-pointer';
+        } else {
+          t1Btn.className = 'w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 bg-white hover:bg-amber-50 text-slate-700 border-slate-200 transition active:scale-[0.99] cursor-pointer';
+          t2Btn.className = 'w-full py-3 px-4 rounded-2xl text-left text-xs sm:text-sm font-black border-2 bg-emerald-600 text-white border-emerald-700 shadow-2xs transition active:scale-[0.99] cursor-pointer';
+        }
+      }
+
+      if (ruleBox) {
+        if (sharedConfig.turn === 1) {
+          ruleBox.innerHTML = `
+            <p class="font-black text-amber-950">☆1ターン目：物々交換（3分）</p>
+            <p>・ほしいものを手に入れるため他の商人と交換</p>
+            <p>・タダであげるのはNG</p>
+          `;
+        } else {
+          ruleBox.innerHTML = `
+            <p class="font-black text-emerald-950">☆2ターン目：和同開珎で売買（3分）</p>
+            <p>・価格は1商品につき和同開珎1枚（初期3枚）</p>
+            <p>・タダであげるのはNG</p>
+          `;
+        }
+      }
+
+      const roster = buildRosterAssignments(
+        sharedConfig.code,
+        sharedConfig.classSize,
+        sharedConfig.absentNumbers
+      );
+
+      const summaryPills = document.getElementById('teacherSummaryPills');
+      if (summaryPills) {
+        summaryPills.innerHTML = `
+          <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">参加: ${roster.length}人 / 全${sharedConfig.classSize}番</span>
+          <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">欠席: ${sharedConfig.absentNumbers.length ? sharedConfig.absentNumbers.join(', ') + '番' : 'なし'}</span>
+        `;
+      }
+
+      const grid = document.getElementById('teacherRosterGrid');
+      if (grid) {
+        if (roster.length === 0) {
+          grid.innerHTML = '<p class="col-span-full text-sm font-bold text-rose-700 py-4">参加可能な生徒がいません。欠席番号やクラス人数を確認してください。</p>';
+          return;
+        }
+
+        grid.innerHTML = roster
+          .map((r) => {
+            const ownObj = getItemById(r.initialItemId);
+            const wantObj = getItemById(r.targetItemId);
+            return `
+              <button
+                type="button"
+                data-detail-number="${r.number}"
+                class="text-left p-3 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 active:scale-[0.98] bg-white transition cursor-pointer flex flex-col gap-1"
+              >
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-sm font-black text-slate-900 tabular-nums">${r.number}番</span>
+                  <span class="text-[11px] font-extrabold text-indigo-700 truncate">${r.shopLabel}</span>
+                </div>
+                <div class="text-xs text-slate-700 truncate">
+                  持: ${ownObj.icon} ${ownObj.item}
+                </div>
+                <div class="text-xs font-bold text-amber-800 truncate">
+                  欲: ${wantObj.icon} ${wantObj.item}
+                </div>
+              </button>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function openSeatDetailModal(studentNum) {
+      const roster = buildRosterAssignments(
+        sharedConfig.code,
+        sharedConfig.classSize,
+        sharedConfig.absentNumbers
+      );
+      const item = roster.find((r) => r.number === studentNum);
+      if (!item) return;
+
+      selectedModalNumber = studentNum;
+      const ownObj = getItemById(item.initialItemId);
+      const wantObj = getItemById(item.targetItemId);
+
+      document.getElementById('modalSeatTitle').textContent = `${item.number}番（${item.shopLabel}）の詳細`;
+      document.getElementById('modalSeatContent').innerHTML = `
+        <p><strong class="text-slate-700">配布コード：</strong><span class="font-mono font-black text-amber-800">${sharedConfig.code}</span></p>
+        <p><strong class="text-slate-700">グループ：</strong>第${item.groupNumber}グループ</p>
+        <p><strong class="text-slate-700">初期担当・手持ち：</strong>${item.shopLabel}（${ownObj.icon} ${ownObj.item}）</p>
+        <p><strong class="text-slate-700">ほしいもの（目標）：</strong>${wantObj.icon} ${wantObj.item}（${item.targetShopName}側）</p>
+        <p><strong class="text-slate-700">2ターン目 初期和同開珎：</strong>${INITIAL_WADOU_COINS} 枚</p>
+      `;
+
+      document.getElementById('seatDetailModal').classList.remove('hidden');
+    }
+
+    function closeSeatDetailModal() {
+      selectedModalNumber = null;
+      const modal = document.getElementById('seatDetailModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function renderTabs() {
+      const studentTab = document.getElementById('tabStudentBtn');
+      const teacherTab = document.getElementById('tabTeacherBtn');
+      const studentSec = document.getElementById('studentModeSection');
+      const teacherSec = document.getElementById('teacherModeSection');
+
+      const isTeacher = sharedConfig.activeTab === 'teacher';
+      if (studentTab) {
+        studentTab.setAttribute('aria-selected', String(!isTeacher));
+        studentTab.className = !isTeacher
+          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white shadow-2xs transition active:scale-95 cursor-pointer'
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition active:scale-95 cursor-pointer';
+      }
+      if (teacherTab) {
+        teacherTab.setAttribute('aria-selected', String(isTeacher));
+        teacherTab.className = isTeacher
+          ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-black bg-indigo-600 text-white shadow-2xs transition active:scale-95 cursor-pointer'
+          : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold text-slate-700 hover:bg-white transition active:scale-95 cursor-pointer';
+      }
+
+      if (studentSec && teacherSec) {
+        if (isTeacher) {
+          studentSec.classList.add('hidden');
+          teacherSec.classList.remove('hidden');
+        } else {
+          studentSec.classList.remove('hidden');
+          teacherSec.classList.add('hidden');
+        }
+      }
+    }
+
+    function renderAll() {
+      try {
+        renderTabs();
+        renderTimers();
+        renderStudentPanel();
+        renderTeacherPanel();
+      } catch (err) {
+        console.error('画面描画エラー:', err);
+      }
+    }
+
+    function copyTextSafe(text) {
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).catch(() => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+            } catch (_e) {}
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+      } catch (_err) {
+        // コピー例外時も継続
+      }
+    }
+
+    function handleDocumentClick(event) {
+      try {
+        const btn = event.target instanceof Element ? event.target.closest('button, [data-detail-number], #seatDetailModal') : null;
+        if (!btn) return;
+
+        // 上部モードタブ切替
+        if (btn.id === 'tabStudentBtn') {
+          switchModeTab('student');
+          return;
+        }
+        if (btn.id === 'tabTeacherBtn') {
+          switchModeTab('teacher');
+          return;
+        }
+
+        // ヘッダー・先生パネルのタイマーリセット（03:00に戻す）
+        if (btn.id === 'headerTimerResetBtn' || btn.id === 'teacherTimerResetBtn') {
+          resetTimer();
+          return;
+        }
+
+        // 生徒参加画面：番号増減＆参加画面へ戻る
+        if (btn.id === 'joinNumDecBtn') {
+          const inp = document.getElementById('joinNumberInput');
+          if (inp) inp.value = String(Math.max(1, (Number(inp.value) || 1) - 1));
+          return;
+        }
+        if (btn.id === 'joinNumIncBtn') {
+          const inp = document.getElementById('joinNumberInput');
+          const sizeInp = document.getElementById('joinClassSizeInput');
+          const maxN = Math.max(1, Math.min(60, Number(sizeInp?.value) || 60));
+          if (inp) inp.value = String(Math.min(maxN, (Number(inp.value) || 1) + 1));
+          return;
+        }
+        if (btn.id === 'reenterCodeBtn') {
+          studentSession.joined = false;
+          studentSession.code = sharedConfig.code;
+          renderStudentPanel();
+          return;
+        }
+
+        // 生徒ゲーム画面：手持ち商品変更・初期商品に戻す・和同開珎＋1／−1・達成・進行リセット
+        if (btn.dataset.studentItemId) {
+          const picked = getItemById(btn.dataset.studentItemId);
+          studentSession.currentItemId = picked.id;
+
+          const roster = buildRosterAssignments(
+            studentSession.code,
+            sharedConfig.classSize,
+            sharedConfig.absentNumbers
+          );
+          const assigned = roster.find((r) => r.number === studentSession.studentNumber);
+
+          if (assigned && picked.id === assigned.targetItemId) {
+            studentSession.achieved = true;
+          }
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        if (btn.id === 'studentResetItemBtn') {
+          const roster = buildRosterAssignments(
+            studentSession.code,
+            sharedConfig.classSize,
+            sharedConfig.absentNumbers
+          );
+          const assigned = roster.find((r) => r.number === studentSession.studentNumber);
+          if (!assigned) return;
+          studentSession.currentItemId = assigned.initialItemId;
+          if (assigned.initialItemId === assigned.targetItemId) {
+            studentSession.achieved = true;
+          }
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        if (btn.id === 'studentCoinPlusBtn') {
+          studentSession.wadouCoins = Math.max(0, Number(studentSession.wadouCoins) || 0) + 1;
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        if (btn.id === 'studentCoinMinusBtn') {
+          const cur = Math.max(0, Number(studentSession.wadouCoins) || 0);
+          if (cur <= 0) {
+            studentSession.wadouCoins = 0;
+            saveStudentProgress();
+            renderStudentPanel();
+            return;
+          }
+          studentSession.wadouCoins = cur - 1;
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        if (btn.id === 'studentAchievedBtn') {
+          studentSession.achieved = !studentSession.achieved;
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        if (btn.id === 'studentResetProgressBtn') {
+          const roster = buildRosterAssignments(
+            studentSession.code,
+            sharedConfig.classSize,
+            sharedConfig.absentNumbers
+          );
+          const assigned = roster.find((r) => r.number === studentSession.studentNumber);
+          if (!assigned) return;
+          deleteStore(getStudentProgressKey(studentSession.code, studentSession.studentNumber));
+          studentSession.currentItemId = assigned.initialItemId;
+          studentSession.wadouCoins = sharedConfig.turn === 2 ? INITIAL_WADOU_COINS : 0;
+          studentSession.achieved = false;
+          saveStudentProgress();
+          renderStudentPanel();
+          return;
+        }
+
+        // 先生パネル：28〜32人プリセット
+        if (btn.dataset.presetSize) {
+          const c = Math.max(1, Math.min(60, Number(btn.dataset.presetSize) || 30));
+          sharedConfig.classSize = c;
+          sharedConfig.absentNumbers = sharedConfig.absentNumbers.filter((n) => n >= 1 && n <= c);
+          saveSharedConfig();
+          renderTeacherPanel();
+          return;
+        }
+
+        // 先生パネル：現在の配布コード下の「更新」ボタンで新しい6桁配布コードに変更し、割り当て・共有URLを即座に更新
+        if (btn.id === 'teacherRefreshCodeBtn') {
+          let nextCode = generateSixDigitCode();
+          if (nextCode === sharedConfig.code) {
+            nextCode = String(((Number(nextCode) || 100000) + 7) % 900000 + 100000);
+          }
+          sharedConfig.code = nextCode;
+          saveSharedConfig();
+          renderTeacherPanel();
+          return;
+        }
+
+        // 先生パネル：コード・設定反映連動＆コピー＆共有URLコピー
+        if (btn.id === 'teacherSyncBtn') {
+          const codeVal = (document.getElementById('teacherCodeInput')?.value || '').trim().toUpperCase().slice(0, 16);
+          const sizeVal = Math.max(1, Math.min(60, Number(document.getElementById('teacherSizeInput')?.value) || 30));
+          const absentVal = document.getElementById('teacherAbsentInput')?.value || '';
+          const absentList = parseAbsentNumbers(absentVal, sizeVal);
+
+          sharedConfig.code = codeVal || generateSixDigitCode();
+          sharedConfig.classSize = sizeVal;
+          sharedConfig.absentNumbers = absentList;
+          saveSharedConfig();
+          renderTeacherPanel();
+          return;
+        }
+
+        if (btn.id === 'teacherCopyCodeBtn') {
+          copyTextSafe(sharedConfig.code);
+          return;
+        }
+
+        if (btn.id === 'teacherCopyUrlBtn') {
+          copyTextSafe(buildStudentShareUrl());
+          return;
+        }
+
+        // 先生パネル：1/2ターン切替
+        if (btn.id === 'teacherTurn1Btn') {
+          sharedConfig.turn = 1;
+          saveSharedConfig();
+          renderTeacherPanel();
+          return;
+        }
+        if (btn.id === 'teacherTurn2Btn') {
+          sharedConfig.turn = 2;
+          saveSharedConfig();
+          renderTeacherPanel();
+          return;
+        }
+
+        // 先生パネル：3分タイマー開始・一時停止
+        if (btn.id === 'teacherTimerStartBtn') {
+          startTimer();
+          return;
+        }
+        if (btn.id === 'teacherTimerPauseBtn') {
+          pauseTimer();
+          return;
+        }
+
+        // 先生パネル：番号詳細モーダル
+        if (btn.dataset.detailNumber) {
+          const n = Number(btn.dataset.detailNumber);
+          if (Number.isInteger(n)) openSeatDetailModal(n);
+          return;
+        }
+
+        if (btn.id === 'closeDetailModalBtn' || btn.id === 'modalOkBtn' || btn.id === 'seatDetailModal') {
+          closeSeatDetailModal();
+          return;
+        }
+
+        if (btn.id === 'openAsStudentFromModalBtn' && selectedModalNumber !== null) {
+          const targetNum = selectedModalNumber;
+          closeSeatDetailModal();
+          sharedConfig.activeTab = 'student';
+          saveSharedConfig();
+          confirmStudentJoin(
+            sharedConfig.code,
+            targetNum,
+            sharedConfig.classSize,
+            sharedConfig.absentNumbers.join(','),
+            sharedConfig.turn
+          );
+        }
+      } catch (err) {
+        console.error('クリック処理エラー:', err);
+      }
+    }
+
+    function handleDocumentSubmit(event) {
+      try {
+        if (event.target && event.target.id === 'studentJoinForm') {
+          event.preventDefault();
+          const codeVal = document.getElementById('joinCodeInput')?.value || '';
+          const numVal = document.getElementById('joinNumberInput')?.value || '';
+          const sizeVal = document.getElementById('joinClassSizeInput')?.value || String(sharedConfig.classSize);
+          const absentVal = document.getElementById('joinAbsentInput')?.value || sharedConfig.absentNumbers.join(',');
+          const turnVal = document.getElementById('joinTurnSelect')?.value || String(sharedConfig.turn);
+
+          confirmStudentJoin(codeVal, numVal, sizeVal, absentVal, turnVal);
+        }
+      } catch (err) {
+        console.error('参加フォーム送信エラー:', err);
+      }
+    }
+
+    function initApp() {
+      // 開いたときは必ず生徒用パネルの参加画面から開始する
+      sharedConfig.activeTab = 'student';
+      studentSession.joined = false;
+      studentSession.code = sharedConfig.code;
+
+      if (sharedConfig.timerRunning) {
+        const rem = getRemainingSeconds();
+        if (rem > 0) {
+          sharedConfig.remainingSec = rem;
+          sharedConfig.timerEndAt = Date.now() + rem * 1000;
+          startTimer();
+        } else {
+          resetTimer();
+        }
+      }
+
+      document.addEventListener('click', handleDocumentClick);
+      document.addEventListener('submit', handleDocumentSubmit);
+
+      renderAll();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
